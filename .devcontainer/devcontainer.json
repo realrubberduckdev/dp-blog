@@ -1,0 +1,23 @@
+{
+  "name": "RubberDuckDev Gatsby",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "node",
+  "containerEnv": {
+    "INTERNAL_STATUS_PORT": "8001"
+  },
+  "postCreateCommand": "yarn install --frozen-lockfile",
+  "forwardPorts": [8000, 8001, 9000],
+  "portsAttributes": {
+    "8000": {
+      "label": "Gatsby development server"
+    },
+    "8001": {
+      "label": "Gatsby development status"
+    },
+    "9000": {
+      "label": "Gatsby production preview"
+    }
+  }
+}
