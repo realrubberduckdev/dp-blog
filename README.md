@@ -49,9 +49,8 @@ preserves the version required by the existing project rather than upgrading
 its dependencies. Gatsby may also report plugin compatibility warnings
 because the project mixes Gatsby 2 and a Gatsby 4 sharp plugin.
 
-On Windows, Git may check out files with CRLF line endings, causing the
-container's lint command to fail. Use LF line endings for the checkout; for
-example, clone with `git -c core.autocrlf=input clone <repository-url>`.
+The npm lint scripts ignore line-ending differences, including CRLF checkouts
+on Windows. The editor configuration still recommends LF line endings.
 
 ## Local build
 <!--  -->
