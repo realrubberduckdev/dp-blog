@@ -1,6 +1,6 @@
 import { graphql, Link, StaticQuery } from 'gatsby';
-import * as React from 'react';
-import { css } from '@emotion/core';
+import { getSrc, type IGatsbyImageData } from 'gatsby-plugin-image';
+import { css } from '@emotion/react';
 
 import config from '../../website-config';
 
@@ -29,29 +29,25 @@ const SiteNavLogoStyles = css`
 interface SiteNavLogoProps {
   logo?: {
     childImageSharp: {
-      fixed: any;
+      gatsbyImageData: IGatsbyImageData;
     };
   };
 }
 
 const SiteNavLogo = () => (
   <StaticQuery
-    query={graphql`
-      query HeadingQuery {
-        logo: file(relativePath: { eq: "img/rubber-duck-logo.png" }) {
-          childImageSharp {
-            fixed {
-              ...GatsbyImageSharpFixed
-            }
-          }
-        }
-      }
-    `}
+    query={graphql`query HeadingQuery {
+  logo: file(relativePath: {eq: "img/rubber-duck-logo.png"}) {
+    childImageSharp {
+      gatsbyImageData(layout: FIXED)
+    }
+  }
+}`}
     // tslint:disable-next-line:react-this-binding-issue
     render={(data: SiteNavLogoProps) => (
       <Link className="site-nav-logo" css={SiteNavLogoStyles} to="/">
         {data.logo ? (
-          <img src={data.logo.childImageSharp.fixed.src} alt={config.title} />
+          <img src={getSrc(data.logo.childImageSharp.gatsbyImageData)} alt={config.title} />
         ) : (
           config.title
         )}

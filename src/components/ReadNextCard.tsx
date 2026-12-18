@@ -1,4 +1,5 @@
 import { Link, StaticQuery, graphql } from 'gatsby';
+import { getSrc, type IGatsbyImageData } from 'gatsby-plugin-image';
 import * as React from 'react';
 import styled from '@emotion/styled';
 import * as _ from 'lodash';
@@ -164,7 +165,7 @@ export interface ReadNextProps {
 export interface ReadNextQuery {
   header: {
     childImageSharp: {
-      fluid: any;
+      gatsbyImageData: IGatsbyImageData;
     };
   };
 }
@@ -172,22 +173,16 @@ export interface ReadNextQuery {
 const ReadNextCard: React.FC<ReadNextProps> = props => {
   return (
     <StaticQuery
-      query={graphql`
-        query ReadNextQuery {
-          header: file(relativePath: { eq: "img/blog-cover.jpg" }) {
-            childImageSharp {
-              # Specify the image processing specifications right in the query.
-              # Makes it trivial to update as your page's design changes.
-              fluid(maxWidth: 2000) {
-                ...GatsbyImageSharpFluid
-              }
-            }
-          }
-        }
-      `}
+      query={graphql`query ReadNextQuery {
+  header: file(relativePath: {eq: "img/blog-cover.jpg"}) {
+    childImageSharp {
+      gatsbyImageData(layout: FULL_WIDTH)
+    }
+  }
+}`}
       // tslint:disable-next-line:react-this-binding-issue
       render={({ header }: ReadNextQuery) => (
-        <ReadNextCardStyles coverImage={header.childImageSharp.fluid.src}>
+        <ReadNextCardStyles coverImage={getSrc(header.childImageSharp.gatsbyImageData) || ''}>
           <ReadNextCardHeader>
             <ReadNextCardHeaderSitetitle>
               &mdash; {config.title} &mdash;

@@ -9,6 +9,7 @@ const StyledWrapper = styled.div`
 
 interface WrapperProps {
   className?: string;
+  children?: React.ReactNode;
 }
 
 const Wrapper: React.FC<WrapperProps> = ({ children, className }) => (

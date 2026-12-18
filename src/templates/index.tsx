@@ -1,6 +1,7 @@
 import { graphql } from 'gatsby';
+import { getSrc, type IGatsbyImageData } from 'gatsby-plugin-image';
 import * as React from 'react';
-import { css } from '@emotion/core';
+import { css } from '@emotion/react';
 import Helmet from 'react-helmet';
 
 import Footer from '../components/Footer';
@@ -67,6 +68,7 @@ const HomePosts = css`
 `;
 
 export interface IndexProps {
+  children?: React.ReactNode;
   pageContext: {
     currentPage: number;
     numPages: number;
@@ -74,12 +76,12 @@ export interface IndexProps {
   data: {
     logo: {
       childImageSharp: {
-        fixed: any;
+        gatsbyImageData: IGatsbyImageData;
       };
     };
     header: {
       childImageSharp: {
-        fluid: any;
+        gatsbyImageData: IGatsbyImageData;
       };
     };
     allMarkdownRemark: {
@@ -91,8 +93,10 @@ export interface IndexProps {
 }
 
 const IndexPage: React.FC<IndexProps> = props => {
-  const width = props.data.header.childImageSharp.fluid.sizes.split(', ')[1].split('px')[0];
-  const height = String(Number(width) / props.data.header.childImageSharp.fluid.aspectRatio);
+  const header = props.data.header.childImageSharp.gatsbyImageData;
+  const headerSrc = getSrc(header);
+  const width = String(header.width);
+  const height = String(header.height);
 
   return (
     <IndexLayout css={HomePosts}>
@@ -107,7 +111,7 @@ const IndexPage: React.FC<IndexProps> = props => {
         <meta property="og:url" content={config.siteUrl} />
         <meta
           property="og:image"
-          content={`${config.siteUrl}${props.data.header.childImageSharp.fluid.src}`}
+          content={`${config.siteUrl}${headerSrc}`}
         />
         {config.facebook && <meta property="article:publisher" content={config.facebook} />}
         {config.googleSiteVerification && <meta name="google-site-verification" content={config.googleSiteVerification} />}
@@ -117,7 +121,7 @@ const IndexPage: React.FC<IndexProps> = props => {
         <meta name="twitter:url" content={config.siteUrl} />
         <meta
           name="twitter:image"
-          content={`${config.siteUrl}${props.data.header.childImageSharp.fluid.src}`}
+          content={`${config.siteUrl}${headerSrc}`}
         />
         {config.twitter && (
           <meta
@@ -132,7 +136,7 @@ const IndexPage: React.FC<IndexProps> = props => {
         <header
           css={[outer, SiteHeader]}
           style={{
-            backgroundImage: `url('${props.data.header.childImageSharp.fluid.src}')`,
+            backgroundImage: `url('${headerSrc}')`,
           }}
         >
           <div css={inner}>
@@ -141,7 +145,7 @@ const IndexPage: React.FC<IndexProps> = props => {
                 {props.data.logo ? (
                   <img
                     style={{ maxHeight: '45px' }}
-                    src={props.data.logo.childImageSharp.fixed.src}
+                    src={getSrc(props.data.logo.childImageSharp.gatsbyImageData)}
                     alt={config.title}
                   />
                 ) : (
@@ -178,68 +182,56 @@ const IndexPage: React.FC<IndexProps> = props => {
 
 export default IndexPage;
 
-export const pageQuery = graphql`
-  query blogPageQuery($skip: Int!, $limit: Int!) {
-    logo: file(relativePath: { eq: "img/rubber-duck-logo.png" }) {
-      childImageSharp {
-        # Specify the image processing specifications right in the query.
-        # Makes it trivial to update as your page's design changes.
-        fixed {
-          ...GatsbyImageSharpFixed
-        }
-      }
+export const pageQuery = graphql`query blogPageQuery($skip: Int!, $limit: Int!) {
+  logo: file(relativePath: {eq: "img/rubber-duck-logo.png"}) {
+    childImageSharp {
+      gatsbyImageData(layout: FIXED)
     }
-    header: file(relativePath: { eq: "img/blog-cover.jpg" }) {
-      childImageSharp {
-        # Specify the image processing specifications right in the query.
-        # Makes it trivial to update as your page's design changes.
-        fluid(maxWidth: 2000) {
-          ...GatsbyImageSharpFluid
-        }
-      }
+  }
+  header: file(relativePath: {eq: "img/blog-cover.jpg"}) {
+    childImageSharp {
+      gatsbyImageData(layout: FULL_WIDTH)
     }
-    allMarkdownRemark(
-      sort: { fields: [frontmatter___date], order: DESC },
-      filter: { frontmatter: { draft: { ne: true } } },
-      limit: $limit,
-      skip: $skip
-    ) {
-      edges {
-        node {
-          timeToRead
-          frontmatter {
-            title
-            date
-            tags
-            draft
-            image {
-              childImageSharp {
-                fluid(maxWidth: 3720) {
-                  ...GatsbyImageSharpFluid
-                }
-              }
+  }
+  allMarkdownRemark(
+    sort: {frontmatter: {date: DESC}}
+    filter: {frontmatter: {draft: {ne: true}}}
+    limit: $limit
+    skip: $skip
+  ) {
+    edges {
+      node {
+        timeToRead
+        frontmatter {
+          title
+          date
+          tags
+          draft
+          image {
+            childImageSharp {
+              gatsbyImageData(layout: FULL_WIDTH)
             }
-            author {
-              id
-              bio
-              avatar {
-                children {
-                  ... on ImageSharp {
-                    fixed(quality: 90) {
-                      src
-                    }
+          }
+          author {
+            id: yamlId
+            bio
+            avatar {
+              children {
+                ... on ImageSharp {
+                  fixed: resize(width: 400, quality: 90) {
+                    src
                   }
                 }
               }
             }
           }
-          excerpt
-          fields {
-            layout
-            slug
-          }
+        }
+        excerpt
+        fields {
+          layout
+          slug
         }
       }
     }
   }
-`;
+}`;

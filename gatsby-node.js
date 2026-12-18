@@ -1,5 +1,14 @@
 const path = require('path');
+const fs = require('fs/promises');
 const _ = require('lodash');
+
+exports.createSchemaCustomization = ({ actions }) => {
+  actions.createTypes(`
+    type MarkdownRemarkFrontmatter {
+      author: AuthorYaml @link(by: "yamlId")
+    }
+  `);
+};
 
 exports.onCreateNode = ({ node, actions, getNode }) => {
   const { createNodeField } = actions;
@@ -45,63 +54,55 @@ exports.onCreateNode = ({ node, actions, getNode }) => {
 exports.createPages = async ({ graphql, actions }) => {
   const { createPage } = actions;
 
-  const result = await graphql(`
-    {
-      allMarkdownRemark(
-        limit: 2000
-        sort: { fields: [frontmatter___date], order: ASC }
-        filter: { frontmatter: { draft: { ne: true } } }
-      ) {
-        edges {
-          node {
-            excerpt
-            timeToRead
-            frontmatter {
-              title
-              tags
-              date
-              draft
-              image {
-                childImageSharp {
-                  fluid(maxWidth: 3720) {
-                    aspectRatio
-                    base64
-                    sizes
-                    src
-                    srcSet
-                  }
-                }
-              }
-              author {
-                id
-                bio
-                avatar {
-                  children {
-                    ... on ImageSharp {
-                      fixed(quality: 90) {
-                        src
-                      }
-                    }
-                  }
-                }
-              }
+  const result = await graphql(`{
+  allMarkdownRemark(
+    limit: 2000
+    sort: {frontmatter: {date: ASC}}
+    filter: {frontmatter: {draft: {ne: true}}}
+  ) {
+    edges {
+      node {
+        excerpt
+        timeToRead
+        frontmatter {
+          title
+          tags
+          date
+          draft
+          image {
+            childImageSharp {
+              gatsbyImageData(layout: FULL_WIDTH)
             }
-            fields {
-              layout
-              slug
+          }
+          author {
+            id: yamlId
+            bio
+            avatar {
+              children {
+                ... on ImageSharp {
+                  fixed: resize(width: 400, quality: 90) {
+                    src
+                  }
+                }
+              }
             }
           }
         }
-      }
-      allAuthorYaml {
-        edges {
-          node {
-            id
-          }
+        fields {
+          layout
+          slug
         }
       }
     }
-  `);
+  }
+  allAuthorYaml {
+    edges {
+      node {
+        id: yamlId
+      }
+    }
+  }
+}`);
 
   if (result.errors) {
     console.error(result.errors);
@@ -194,4 +195,11 @@ exports.onCreateWebpackConfig = ({ stage, actions }) => {
       devtool: 'eval-source-map',
     });
   }
+};
+
+exports.onPostBuild = async () => {
+  await fs.copyFile(
+    path.resolve('public', 'sitemap-index.xml'),
+    path.resolve('public', 'sitemap.xml'),
+  );
 };

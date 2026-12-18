@@ -1,7 +1,7 @@
 import { graphql, Link } from 'gatsby';
 import * as React from 'react';
 import styled from '@emotion/styled';
-import { css } from '@emotion/core';
+import { css } from '@emotion/react';
 
 import SiteNavLogo from '../components/header/SiteNavLogo';
 import PostCard from '../components/PostCard';
@@ -98,44 +98,40 @@ const NotFoundPage: React.FC<NotFoundTemplateProps> = props => {
 
 export default NotFoundPage;
 
-export const pageQuery = graphql`
-  query {
-    allMarkdownRemark(limit: 3, sort: { fields: [frontmatter___date], order: DESC }) {
-      edges {
-        node {
-          timeToRead
-          frontmatter {
-            title
-            date
-            tags
-            image {
-              childImageSharp {
-                fluid(maxWidth: 3720) {
-                  ...GatsbyImageSharpFluid
-                }
-              }
+export const pageQuery = graphql`{
+  allMarkdownRemark(limit: 3, sort: {frontmatter: {date: DESC}}) {
+    edges {
+      node {
+        timeToRead
+        frontmatter {
+          title
+          date
+          tags
+          image {
+            childImageSharp {
+              gatsbyImageData(layout: FULL_WIDTH)
             }
-            author {
-              id
-              bio
-              avatar {
-                children {
-                  ... on ImageSharp {
-                    fixed(quality: 90) {
-                      src
-                    }
+          }
+          author {
+            id: yamlId
+            bio
+            avatar {
+              children {
+                ... on ImageSharp {
+                  fixed: resize(width: 400, quality: 90) {
+                    src
                   }
                 }
               }
             }
           }
-          excerpt
-          fields {
-            layout
-            slug
-          }
+        }
+        excerpt
+        fields {
+          layout
+          slug
         }
       }
     }
   }
-`;
+}`;

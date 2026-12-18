@@ -1,10 +1,9 @@
 ---
+name: generate-blog-post
 description: "Generate a complete blog post from rough notes"
-agent: "blog-writer"
-tools: [read, edit, search]
+disable-model-invocation: true
 argument-hint: "Paste your rough notes or topic outline"
 ---
-
 Generate a blog post from the provided rough notes.
 
 ## Input

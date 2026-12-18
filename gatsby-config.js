@@ -1,13 +1,13 @@
 const path = require('path');
 
 module.exports = {
+  jsxRuntime: 'automatic',
+  jsxImportSource: '@emotion/react',
+  trailingSlash: 'ignore',
   siteMetadata: {
     title: 'RubberDuckDev',
     description: 'Blog posts by Dushyant Priyadarshee',
     siteUrl: 'https://rubberduckdev.com', // full path to blog - no ending slash
-  },
-  mapping: {
-    'MarkdownRemark.frontmatter.author': 'AuthorYaml',
   },
   plugins: [
     'gatsby-plugin-sitemap',
@@ -54,7 +54,6 @@ module.exports = {
           'gatsby-remark-prismjs',
           'gatsby-remark-copy-linked-files',
           'gatsby-remark-smartypants',
-          'gatsby-remark-abbr',
           {
             resolve: 'gatsby-remark-images',
             options: {
@@ -73,11 +72,40 @@ module.exports = {
       },
     },
     'gatsby-plugin-emotion',
+    'gatsby-plugin-image',
     'gatsby-plugin-typescript',
     'gatsby-transformer-sharp',
     'gatsby-plugin-react-helmet',
     'gatsby-transformer-yaml',
-    'gatsby-plugin-feed',
+    {
+      resolve: 'gatsby-plugin-feed',
+      options: {
+        feeds: [{
+          output: '/rss.xml',
+          title: 'RubberDuckDev',
+          query: `{
+            allMarkdownRemark(limit: 1000, sort: { frontmatter: { date: DESC } }) {
+              edges {
+                node {
+                  frontmatter { title date }
+                  fields { slug }
+                  excerpt
+                  html
+                }
+              }
+            }
+          }`,
+          serialize: ({ query: { site, allMarkdownRemark } }) =>
+            allMarkdownRemark.edges.map(({ node }) => ({
+              ...node.frontmatter,
+              description: node.excerpt,
+              url: site.siteMetadata.siteUrl + node.fields.slug,
+              guid: site.siteMetadata.siteUrl + node.fields.slug,
+              custom_elements: [{ 'content:encoded': node.html }],
+            })),
+        }],
+      },
+    },
     {
       resolve: 'gatsby-plugin-postcss',
       options: {

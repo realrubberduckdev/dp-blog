@@ -7,38 +7,17 @@ This is a static blog generator built with Gatsby, TypeScript, and React. The bl
 ## Critical Requirements & Setup
 
 ### Node.js Version Requirement
-**CRITICAL: Only builds with Node.js 16.14.x or 16.20.x**
-- Use Node.js 16.14.2 specifically for best compatibility
-- **DO NOT** attempt to build with Node.js 18+ or 20+ - it will fail
-- Install using NVM if not available:
-```bash
-# Install NVM if not present
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-
-# Install and use correct Node.js version
-nvm install 16.14.2
-nvm use 16.14.2
-```
+Use the dev container, which provides Node.js 24 LTS and Yarn Classic.
+Gatsby currently declares support for Node versions below 26. The container
+uses a separate volume for dependencies; do not install tools on the host.
 
 ### Initial Setup Commands
-Run these commands EXACTLY in this order for first-time setup:
+Run these commands in the dev container:
 ```bash
-# 1. Ensure correct Node.js version
-nvm use 16.14.2
-node --version  # Should show v16.14.2
-
-# 2. Install global dependencies
-npm install --global yarn
-npm install --global gatsby-cli@3.15.0
-
-# 3. Install project dependencies (takes ~90 seconds)
-yarn install
-
-# 4. Verify installation
+node --version
 yarn --version
-gatsby --version
+yarn install --frozen-lockfile
+yarn gatsby --version
 ```
 
 ## Build & Development Commands
@@ -46,7 +25,7 @@ gatsby --version
 ### Development Server
 ```bash
 # Start development server (takes ~8 seconds to start)
-gatsby develop
+yarn dev
 # Server runs on http://localhost:8000/
 # GraphQL explorer available at http://localhost:8000/___graphql
 ```
@@ -55,7 +34,7 @@ gatsby develop
 ```bash
 # Build for production - NEVER CANCEL: Takes 4-5 minutes to complete
 # Set timeout to 10+ minutes to avoid premature cancellation
-gatsby build
+yarn build
 
 # Build output goes to ./public/ directory
 # Verify build with: ls -la public
@@ -74,7 +53,7 @@ npm run lint:fix
 ```bash
 # Clean previous build artifacts
 npm run clean
-# Then run gatsby build
+# Then run yarn build
 ```
 
 ## Docker Build (Optional - May Fail in Restricted Networks)
@@ -93,14 +72,14 @@ docker run --rm -p 80:80 dpblog/test
 
 1. **Build Validation**:
    ```bash
-   gatsby build
+   yarn build
    # Must complete successfully in 4-5 minutes
    # Check for build output: ls -la public/
    ```
 
 2. **Development Server Test**:
    ```bash
-   gatsby develop
+   yarn dev
    # Wait for "You can now view gatsby-casper in the browser" message
    # Verify server starts and is accessible at http://localhost:8000
    ```
@@ -150,7 +129,7 @@ docker run --rm -p 80:80 dpblog/test
 ├── gatsby-node.js                             # Build-time logic
 ├── package.json                               # Dependencies & scripts
 ├── tsconfig.json                              # TypeScript config
-├── .eslintrc.js                               # ESLint configuration
+├── eslint.config.mjs                          # ESLint configuration
 └── Dockerfile                                 # Docker build definition
 ```
 
@@ -171,46 +150,36 @@ docker run --rm -p 80:80 dpblog/test
 
 ## Common Issues & Troubleshooting
 
-### Plugin Compatibility Warnings
-**These warnings are NORMAL and non-blocking:**
-```
-warning Plugin gatsby-plugin-sharp is not compatible with your gatsby version
-error Your plugins must export known APIs from their gatsby-node.js
-```
-- The build will succeed despite these warnings
-- Do not attempt to "fix" these warnings unless specifically required
-
 ### Network Issues
 - Docker builds may fail in restricted network environments
 - yarn install may retry due to network timeouts - this is normal
 - If persistent network issues, use local development instead of Docker
 
 ### Build Failures
-- Always ensure Node.js 16.14.x is being used
-- Run `gatsby clean` before rebuilding if encountering cache issues
-- Check that all dependencies are installed with `yarn install`
+- Ensure the dev container is using Node.js 24 LTS
+- Run `yarn clean` before rebuilding if encountering cache issues
+- Check that dependencies are installed with `yarn install --frozen-lockfile`
 
 ## CI/CD Pipeline
 
 The project uses Azure Static Web Apps for deployment:
 - **Trigger**: Push to `main` branch or PR creation
 - **Build Process**: 
-  1. Install Node.js 16.20.x
-  2. Run `yarn install --immutable --immutable-cache --check-cache`
-  3. Install `gatsby-cli@3.15.0`
-  4. Run `gatsby build`
-  5. Deploy to Azure Static Web Apps
+  1. Install Node.js 24.x and Yarn Classic
+  2. Run `yarn install --frozen-lockfile`
+  3. Run `yarn build`
+  4. Deploy to Azure Static Web Apps
 
 **Before pushing changes:**
 - Always run `npm run lint` to ensure code quality
-- Test locally with `gatsby develop` and `gatsby build`
+- Test in the dev container with `yarn dev` and `yarn build`
 - Verify manual validation scenarios pass
 
 ## Development Best Practices
 
 1. **Always use the correct Node.js version** - check with `node --version`
 2. **Run linting before commits** - use `npm run lint`
-3. **Test builds locally** - run `gatsby build` to catch issues early
+3. **Test builds in the dev container** - run `yarn build` to catch issues early
 4. **Validate content changes** - start dev server and review in browser
 5. **Check GraphQL queries** - use http://localhost:8000/___graphql for testing
 6. **Monitor build times** - builds taking significantly longer may indicate issues
@@ -218,12 +187,12 @@ The project uses Azure Static Web Apps for deployment:
 ## Quick Reference Commands
 
 ```bash
-# Setup (one-time)
-nvm use 16.14.2 && npm install -g yarn gatsby-cli@3.15.0 && yarn install
+# Setup in the dev container
+yarn install --frozen-lockfile
 
 # Development workflow
-gatsby develop                    # Start dev server
-gatsby build                     # Production build
+yarn dev                         # Start dev server
+yarn build                       # Production build
 npm run lint                     # Check code quality
 npm run clean                    # Clean build cache
 

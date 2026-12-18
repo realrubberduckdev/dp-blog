@@ -1,10 +1,11 @@
 import { graphql, Link } from 'gatsby';
-import Img from 'gatsby-image';
+import { GatsbyImage, getSrc, type IGatsbyImageData } from 'gatsby-plugin-image';
+import type { Root } from 'hast';
 import * as _ from 'lodash';
 import { setLightness } from 'polished';
 import * as React from 'react';
 import styled from '@emotion/styled';
-import { css } from '@emotion/core';
+import { css } from '@emotion/react';
 import { Helmet } from 'react-helmet';
 
 import AuthorCard from '../components/AuthorCard';
@@ -118,18 +119,15 @@ const ReadNextFeed = styled.div`
 `;
 
 interface PageTemplateProps {
-  pathContext: {
-    slug: string;
-  };
   data: {
     logo: {
       childImageSharp: {
-        fixed: any;
+        gatsbyImageData: IGatsbyImageData;
       };
     };
     markdownRemark: {
       html: string;
-      htmlAst: any;
+      htmlAst: Root;
       excerpt: string;
       timeToRead: string;
       frontmatter: {
@@ -138,7 +136,7 @@ interface PageTemplateProps {
         userDate: string;
         image: {
           childImageSharp: {
-            fluid: any;
+            gatsbyImageData: IGatsbyImageData;
           };
         };
         tags: string[];
@@ -171,6 +169,7 @@ interface PageTemplateProps {
     };
   };
   pageContext: {
+    slug: string;
     prev: PageContext;
     next: PageContext;
   };
@@ -185,7 +184,7 @@ export interface PageContext {
   frontmatter: {
     image: {
       childImageSharp: {
-        fluid: any;
+        gatsbyImageData: IGatsbyImageData;
       };
     };
     title: string;
@@ -208,12 +207,10 @@ export interface PageContext {
 
 const PageTemplate: React.FC<PageTemplateProps> = props => {
   const post = props.data.markdownRemark;
-  let width = '';
-  let height = '';
-  if (post.frontmatter.image && post.frontmatter.image.childImageSharp) {
-    width = post.frontmatter.image.childImageSharp.fluid.sizes.split(', ')[1].split('px')[0];
-    height = String(Number(width) / post.frontmatter.image.childImageSharp.fluid.aspectRatio);
-  }
+  const image = post.frontmatter.image?.childImageSharp?.gatsbyImageData;
+  const imageSrc = image && getSrc(image);
+  const width = image ? String(image.width) : '';
+  const height = image ? String(image.height) : '';
 
   return (
     <IndexLayout className="post-template">
@@ -226,9 +223,9 @@ const PageTemplate: React.FC<PageTemplateProps> = props => {
         <meta property="og:type" content="article" />
         <meta property="og:title" content={post.frontmatter.title} />
         <meta property="og:description" content={post.excerpt} />
-        <meta property="og:url" content={config.siteUrl + props.pathContext.slug} />
-        {(post.frontmatter.image && post.frontmatter.image.childImageSharp) && (
-          <meta property="og:image" content={`${config.siteUrl}${post.frontmatter.image.childImageSharp.fluid.src}`} />
+        <meta property="og:url" content={config.siteUrl + props.pageContext.slug} />
+        {imageSrc && (
+          <meta property="og:image" content={`${config.siteUrl}${imageSrc}`} />
         )}
         <meta property="article:published_time" content={post.frontmatter.date} />
         {/* not sure if modified time possible */}
@@ -242,9 +239,9 @@ const PageTemplate: React.FC<PageTemplateProps> = props => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={post.frontmatter.title} />
         <meta name="twitter:description" content={post.excerpt} />
-        <meta name="twitter:url" content={config.siteUrl + props.pathContext.slug} />
-        {(post.frontmatter.image && post.frontmatter.image.childImageSharp) && (
-          <meta name="twitter:image" content={`${config.siteUrl}${post.frontmatter.image.childImageSharp.fluid.src}`} />
+        <meta name="twitter:url" content={config.siteUrl + props.pageContext.slug} />
+        {imageSrc && (
+          <meta name="twitter:image" content={`${config.siteUrl}${imageSrc}`} />
         )}
         <meta name="twitter:label1" content="Written by" />
         <meta name="twitter:data1" content={post.frontmatter.author.id} />
@@ -288,9 +285,10 @@ const PageTemplate: React.FC<PageTemplateProps> = props => {
 
               {(post.frontmatter.image && post.frontmatter.image.childImageSharp) && (
                 <PostFullImage>
-                  <Img
+                  <GatsbyImage
+                    image={post.frontmatter.image.childImageSharp.gatsbyImageData}
+                    alt={`${post.frontmatter.title} cover image`}
                     style={{ height: '100%' }}
-                    fluid={post.frontmatter.image.childImageSharp.fluid}
                   />
                 </PostFullImage>
               )}
@@ -328,65 +326,59 @@ const PageTemplate: React.FC<PageTemplateProps> = props => {
 
 export default PageTemplate;
 
-export const query = graphql`
-  query($slug: String, $primaryTag: String) {
-    logo: file(relativePath: { eq: "img/rubber-duck-logo.png" }) {
-      childImageSharp {
-        fixed {
-          ...GatsbyImageSharpFixed
+export const query = graphql`query ($slug: String, $primaryTag: String) {
+  logo: file(relativePath: {eq: "img/rubber-duck-logo.png"}) {
+    childImageSharp {
+      gatsbyImageData(layout: FIXED)
+    }
+  }
+  markdownRemark(fields: {slug: {eq: $slug}}) {
+    html
+    htmlAst
+    excerpt
+    timeToRead
+    frontmatter {
+      title
+      userDate: date(formatString: "D MMMM YYYY")
+      date
+      tags
+      image {
+        childImageSharp {
+          gatsbyImageData(layout: FULL_WIDTH)
         }
       }
-    }
-    markdownRemark(fields: { slug: { eq: $slug } }) {
-      html
-      htmlAst
-      excerpt
-      timeToRead
-      frontmatter {
-        title
-        userDate: date(formatString: "D MMMM YYYY")
-        date
-        tags
-        image {
-          childImageSharp {
-            fluid(maxWidth: 3720) {
-              ...GatsbyImageSharpFluid
-            }
-          }
-        }
-        author {
-          id
-          bio
-          avatar {
-            children {
-              ... on ImageSharp {
-                fixed(quality: 90) {
-                  ...GatsbyImageSharpFixed
-                }
+      author {
+        id: yamlId
+        bio
+        avatar {
+          children {
+            ... on ImageSharp {
+              fixed: resize(width: 400, quality: 90) {
+                src
               }
             }
           }
         }
       }
     }
-    relatedPosts: allMarkdownRemark(
-      filter: { frontmatter: { tags: { in: [$primaryTag] }, draft: { ne: true } } }
-      limit: 3
-    ) {
-      totalCount
-      edges {
-        node {
-          id
-          timeToRead
-          excerpt
-          frontmatter {
-            title
-          }
-          fields {
-            slug
-          }
+  }
+  relatedPosts: allMarkdownRemark(
+    filter: {frontmatter: {tags: {in: [$primaryTag]}, draft: {ne: true}}}
+    limit: 3
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        timeToRead
+        excerpt
+        frontmatter {
+          title
+        }
+        fields {
+          slug
         }
       }
     }
   }
-`;
+}`;
