@@ -9,8 +9,8 @@
     "build": "gatsby build",
     "clean": "rimraf public",
     "dev": "gatsby develop",
-    "lint": "eslint src/**/**/*.tsx",
-    "lint:fix": "eslint --fix src/**/*/*.tsx",
+    "lint": "eslint --rule linebreak-style:off src/**/**/*.tsx",
+    "lint:fix": "eslint --fix --rule linebreak-style:off src/**/*/*.tsx",
     "start": "npm run dev",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

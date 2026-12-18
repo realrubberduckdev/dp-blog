@@ -4,6 +4,54 @@ Blog site https://rubberduckdev.com/
 
 This is a static blog generator and starter gatsby repo. A port of [Casper](https://github.com/TryGhost/Casper) v2 a theme from [Ghost](https://ghost.org/) for [GatsbyJS](https://www.gatsbyjs.org/) using [TypeScript](https://www.typescriptlang.org/).
 
+## Dev container
+
+Install Docker Desktop (or another Docker-compatible engine), VS Code, and the
+VS Code Dev Containers extension. Start the Docker engine, open this repository
+in VS Code, and select **Dev Containers: Reopen in Container** from the Command
+Palette. The first creation downloads the image and installs dependencies using
+the committed Yarn lockfile. It requires network access and can take several
+minutes. Use a checkout without host-installed `node_modules` to avoid mixing
+native dependencies from different operating systems.
+
+The container uses Node.js 16.20, Yarn Classic, and Gatsby CLI 3.15.0, matching
+the existing Docker and CI setup. If dependencies change, run
+`yarn install --frozen-lockfile` in the container terminal.
+
+### Develop and preview
+
+In the VS Code container terminal:
+
+```bash
+gatsby develop --host 0.0.0.0
+```
+
+Open [http://localhost:8000](http://localhost:8000). Gatsby's GraphQL explorer
+is at [http://localhost:8000/___graphql](http://localhost:8000/___graphql).
+Ports 8000 and 8001 are forwarded automatically; Gatsby uses 8001 for its
+development status connection. Make sure local port 8001 is available and
+forwarded to container port 8001. Stop the server with Ctrl+C.
+
+### Build and serve the static site
+
+```bash
+gatsby build
+gatsby serve --host 0.0.0.0 --port 9000
+```
+
+The build writes the static website to `public/`; the second command previews
+it at [http://localhost:9000](http://localhost:9000) through the forwarded
+port. Stop the preview with Ctrl+C. Run `npm run lint` to check the existing
+lint rules.
+
+Node.js 16 is end-of-life and no longer receives security fixes. This container
+preserves the version required by the existing project rather than upgrading
+its dependencies. Gatsby may also report plugin compatibility warnings
+because the project mixes Gatsby 2 and a Gatsby 4 sharp plugin.
+
+The npm lint scripts ignore line-ending differences, including CRLF checkouts
+on Windows. The editor configuration still recommends LF line endings.
+
 ## Local build
 <!--  -->
 ### One time installs
