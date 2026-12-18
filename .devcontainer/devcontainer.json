@@ -10,7 +10,7 @@
   "containerEnv": {
     "INTERNAL_STATUS_PORT": "8001"
   },
-  "postCreateCommand": "yarn install --frozen-lockfile",
+  "postCreateCommand": "corepack yarn install --frozen-lockfile --non-interactive",
   "forwardPorts": [8000, 8001, 9000],
   "portsAttributes": {
     "8000": {
