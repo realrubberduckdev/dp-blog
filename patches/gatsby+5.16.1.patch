@@ -1,0 +1,61 @@
+diff --git a/node_modules/gatsby/dist/redux/types.d.ts b/node_modules/gatsby/dist/redux/types.d.ts
+index 303d28a..4491c2e 100644
+--- a/node_modules/gatsby/dist/redux/types.d.ts
++++ b/node_modules/gatsby/dist/redux/types.d.ts
+@@ -4,7 +4,7 @@ import { IProgram, Stage } from "../commands/types";
+ import { GraphQLFieldExtensionDefinition } from "../schema/extensions";
+ import { DocumentNode, GraphQLSchema, DefinitionNode, SourceLocation } from "graphql";
+ import { SchemaComposer } from "graphql-compose";
+-import { IGatsbyCLIState } from "gatsby-cli/src/reporter/redux/types";
++import { IGatsbyCLIState } from "gatsby-cli/lib/reporter/redux/types";
+ import { ThunkAction } from "redux-thunk";
+ import { InternalJob, JobResultInterface } from "../utils/jobs/manager";
+ import { ITypeMetadata } from "../schema/infer/inference-metadata";
+diff --git a/node_modules/gatsby/dist/schema/extensions/index.d.ts b/node_modules/gatsby/dist/schema/extensions/index.d.ts
+new file mode 100644
+index 0000000..764f4ba
+--- /dev/null
++++ b/node_modules/gatsby/dist/schema/extensions/index.d.ts
+@@ -0,0 +1,12 @@
++import type { GraphQLFieldConfig, GraphQLFieldConfigArgumentMap } from "graphql";
++import type { ObjectTypeComposerFieldConfigAsObjectDefinition } from "graphql-compose";
++
++export interface GraphQLFieldExtensionDefinition {
++  name: string;
++  type?: ObjectTypeComposerFieldConfigAsObjectDefinition<unknown, unknown>["type"];
++  args?: GraphQLFieldConfigArgumentMap;
++  extend(
++    args: GraphQLFieldConfigArgumentMap,
++    previous: GraphQLFieldConfig<unknown, unknown>
++  ): Partial<ObjectTypeComposerFieldConfigAsObjectDefinition<unknown, unknown>>;
++}
+diff --git a/node_modules/gatsby/index.d.ts b/node_modules/gatsby/index.d.ts
+index 6b7af9f..77371ed 100644
+--- a/node_modules/gatsby/index.d.ts
++++ b/node_modules/gatsby/index.d.ts
+@@ -16,6 +16,7 @@ import {
+ import { GraphQLOutputType } from "graphql"
+ import { PluginOptionsSchemaJoi, ObjectSchema } from "gatsby-plugin-utils"
+ import { IncomingMessage, ServerResponse } from "http"
++import type { IAdapter } from "./dist/utils/adapter/types"
+ 
+ export type AvailableFeatures =
+   | "image-cdn"
+@@ -243,7 +244,7 @@ export declare function Slice(props: SlicePlaceholderProps): JSX.Element
+ export type SliceComponentProps<
+   DataType = object,
+   SliceContextType = object,
+-  AdditionalSerializableProps extends ISerializableObject = object
++  AdditionalSerializableProps extends ISerializableObject = {}
+ > = {
+   data: DataType
+   sliceContext: SliceContextType
+@@ -1896,7 +1897,7 @@ export interface GatsbyFunctionConfig {
+   bodyParser?: GatsbyFunctionBodyParserConfig
+ }
+ 
+-declare module NodeJS {
++declare namespace NodeJS {
+   interface Global {
+     __GATSBY: {
+       buildId: string

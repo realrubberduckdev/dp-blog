@@ -9,6 +9,7 @@ const React = require("react");
 export const onRenderBody = ({ setPostBodyComponents }) => {
   setPostBodyComponents([
     <script
+      key="buy-me-a-coffee"
       data-name="BMC-Widget"
       src="https://cdn.buymeacoffee.com/widget/1.0.0/prod/widget.prod.min.js"
       data-id="rubberduck"

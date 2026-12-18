@@ -1,4 +1,5 @@
 import { graphql } from 'gatsby';
+import { getSrc, type IGatsbyImageData } from 'gatsby-plugin-image';
 import React from 'react';
 
 import Footer from '../components/Footer';
@@ -22,8 +23,8 @@ import Helmet from 'react-helmet';
 import config from '../website-config';
 
 interface TagTemplateProps {
-  pathContext: {
-    slug: string;
+  location: {
+    pathname: string;
   };
   pageContext: {
     tag: string;
@@ -36,7 +37,7 @@ interface TagTemplateProps {
           description: string;
           image?: {
             childImageSharp: {
-              fluid: any;
+              gatsbyImageData: IGatsbyImageData;
             };
           };
         };
@@ -72,11 +73,11 @@ const Tags: React.FC<TagTemplateProps> = props => {
         <meta property="og:site_name" content={config.title} />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={`${tag} - ${config.title}`} />
-        <meta property="og:url" content={config.siteUrl + props.pathContext.slug} />
+        <meta property="og:url" content={config.siteUrl + props.location.pathname} />
         {config.facebook && <meta property="article:publisher" content={config.facebook} />}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${tag} - ${config.title}`} />
-        <meta name="twitter:url" content={config.siteUrl + props.pathContext.slug} />
+        <meta name="twitter:url" content={config.siteUrl + props.location.pathname} />
         {config.twitter && (
           <meta
             name="twitter:site"
@@ -91,7 +92,7 @@ const Tags: React.FC<TagTemplateProps> = props => {
           style={{
             backgroundImage:
               tagData && tagData.node.image ?
-                `url('${tagData.node.image.childImageSharp.fluid.src}')` :
+                `url('${getSrc(tagData.node.image.childImageSharp.gatsbyImageData)}')` :
                 '',
           }}
         >
@@ -130,64 +131,58 @@ const Tags: React.FC<TagTemplateProps> = props => {
 
 export default Tags;
 
-export const pageQuery = graphql`
-  query($tag: String) {
-    allTagYaml {
-      edges {
-        node {
-          id
-          description
-          image {
-            childImageSharp {
-              fluid(maxWidth: 3720) {
-                ...GatsbyImageSharpFluid
-              }
-            }
-          }
-        }
-      }
-    }
-    allMarkdownRemark(
-      limit: 2000
-      sort: { fields: [frontmatter___date], order: DESC }
-      filter: { frontmatter: { tags: { in: [$tag] }, draft: { ne: true } } }
-    ) {
-      totalCount
-      edges {
-        node {
-          excerpt
-          timeToRead
-          frontmatter {
-            title
-            tags
-            date
-            image {
-              childImageSharp {
-                fluid(maxWidth: 1240) {
-                  ...GatsbyImageSharpFluid
-                }
-              }
-            }
-            author {
-              id
-              bio
-              avatar {
-                children {
-                  ... on ImageSharp {
-                    fixed(quality: 90) {
-                      src
-                    }
-                  }
-                }
-              }
-            }
-          }
-          fields {
-            layout
-            slug
+export const pageQuery = graphql`query ($tag: String) {
+  allTagYaml {
+    edges {
+      node {
+        id: yamlId
+        description
+        image {
+          childImageSharp {
+            gatsbyImageData(layout: FULL_WIDTH)
           }
         }
       }
     }
   }
-`;
+  allMarkdownRemark(
+    limit: 2000
+    sort: {frontmatter: {date: DESC}}
+    filter: {frontmatter: {tags: {in: [$tag]}, draft: {ne: true}}}
+  ) {
+    totalCount
+    edges {
+      node {
+        excerpt
+        timeToRead
+        frontmatter {
+          title
+          tags
+          date
+          image {
+            childImageSharp {
+              gatsbyImageData(layout: FULL_WIDTH)
+            }
+          }
+          author {
+            id: yamlId
+            bio
+            avatar {
+              children {
+                ... on ImageSharp {
+                  fixed: resize(width: 400, quality: 90) {
+                    src
+                  }
+                }
+              }
+            }
+          }
+        }
+        fields {
+          layout
+          slug
+        }
+      }
+    }
+  }
+}`;

@@ -1,10 +1,10 @@
 import { Link } from 'gatsby';
-import Img from 'gatsby-image';
+import { GatsbyImage } from 'gatsby-plugin-image';
 import * as _ from 'lodash';
 import { lighten } from 'polished';
 import * as React from 'react';
 import styled from '@emotion/styled';
-import { css } from '@emotion/core';
+import { css } from '@emotion/react';
 
 import { colors } from '../styles/colors';
 import { PageContext } from '../templates/post';
@@ -207,11 +207,11 @@ const PostCard: React.FC<PostCardProps> = ({ post }) => {
           <PostCardImage className="post-card-image">
             {post.frontmatter.image &&
               post.frontmatter.image.childImageSharp &&
-              post.frontmatter.image.childImageSharp.fluid && (
-              <Img
+              post.frontmatter.image.childImageSharp.gatsbyImageData && (
+              <GatsbyImage
+                image={post.frontmatter.image.childImageSharp.gatsbyImageData}
                 alt={`${post.frontmatter.title} cover image`}
                 style={{ height: '100%' }}
-                fluid={post.frontmatter.image.childImageSharp.fluid}
               />
             )}
           </PostCardImage>

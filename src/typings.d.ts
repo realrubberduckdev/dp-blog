@@ -14,14 +14,7 @@ declare module '*.module.css' {
   export = cssModule;
 }
 
-declare module 'rehype-react' {
-  interface RehypeOptions {
-    createElement: any;
-    components: any;
-  }
-  class RehypeReact {
-    Compiler: any
-    constructor(options: RehypeOptions);
-  }
-  export default RehypeReact;
+declare module '*.ico' {
+  const url: string;
+  export default url;
 }

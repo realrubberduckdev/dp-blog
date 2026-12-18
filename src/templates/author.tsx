@@ -1,7 +1,8 @@
 import { graphql } from 'gatsby';
+import { getSrc, type IGatsbyImageData } from 'gatsby-plugin-image';
 import React from 'react';
 import styled from '@emotion/styled';
-import { css } from '@emotion/core';
+import { css } from '@emotion/react';
 
 import Footer from '../components/Footer';
 import SiteNav from '../components/header/SiteNav';
@@ -72,8 +73,8 @@ const AuthorProfileBioImage = css`
 `;
 
 interface AuthorTemplateProps {
-  pathContext: {
-    slug: string;
+  location: {
+    pathname: string;
   };
   pageContext: {
     author: string;
@@ -81,7 +82,7 @@ interface AuthorTemplateProps {
   data: {
     logo: {
       childImageSharp: {
-        fluid: any;
+        gatsbyImageData: IGatsbyImageData;
       };
     };
     allMarkdownRemark: {
@@ -96,16 +97,15 @@ interface AuthorTemplateProps {
       twitter?: string;
       facebook?: string;
       location?: string;
-      // eslint-disable-next-line @typescript-eslint/camelcase
       profile_image?: {
         childImageSharp: {
-          fluid: any;
+          gatsbyImageData: IGatsbyImageData;
         };
       };
       bio?: string;
       avatar: {
         childImageSharp: {
-          fluid: any;
+          gatsbyImageData: IGatsbyImageData;
         };
       };
     };
@@ -120,7 +120,7 @@ const Author: React.FC<AuthorTemplateProps> = props => {
       const isDraft = (edge.node.frontmatter.draft !== true ||
         process.env.NODE_ENV === 'development');
       return isDraft && edge.node.frontmatter.author && edge.node.frontmatter.author.id === author.id;
-    }
+    },
   );
   const totalCount = edges.length;
 
@@ -135,12 +135,12 @@ const Author: React.FC<AuthorTemplateProps> = props => {
         <meta property="og:site_name" content={config.title} />
         <meta property="og:type" content="profile" />
         <meta property="og:title" content={`${author.id} - ${config.title}`} />
-        <meta property="og:url" content={config.siteUrl + props.pathContext.slug} />
+        <meta property="og:url" content={config.siteUrl + props.location.pathname} />
         <meta property="article:publisher" content="https://www.facebook.com/ghost" />
         <meta property="article:author" content="https://www.facebook.com/ghost" />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content={`${author.id} - ${config.title}`} />
-        <meta name="twitter:url" content={config.siteUrl + props.pathContext.slug} />
+        <meta name="twitter:url" content={config.siteUrl + props.location.pathname} />
         {config.twitter && (
           <meta
             name="twitter:site"
@@ -159,9 +159,8 @@ const Author: React.FC<AuthorTemplateProps> = props => {
           className="no-cover"
           css={[outer, SiteHeader]}
           style={{
-            // eslint-disable-next-line @typescript-eslint/camelcase
             backgroundImage: author.profile_image ?
-              `url(${author.profile_image.childImageSharp.fluid.src})` :
+              `url(${getSrc(author.profile_image.childImageSharp.gatsbyImageData)})` :
               '',
           }}
         >
@@ -170,7 +169,7 @@ const Author: React.FC<AuthorTemplateProps> = props => {
             <SiteHeaderContent>
               <img
                 css={[AuthorProfileImage, AuthorProfileBioImage]}
-                src={props.data.authorYaml.avatar.childImageSharp.fluid.src}
+                src={getSrc(props.data.authorYaml.avatar.childImageSharp.gatsbyImageData)}
                 alt={author.id}
               />
               <SiteTitle>{author.id}</SiteTitle>
@@ -261,71 +260,63 @@ const Author: React.FC<AuthorTemplateProps> = props => {
 
 export default Author;
 
-export const pageQuery = graphql`
-  query($author: String) {
-    authorYaml(id: { eq: $author }) {
-      id
-      website
-      twitter
-      bio
-      facebook
-      location
-      profile_image {
-        childImageSharp {
-          fluid(maxWidth: 3720) {
-            ...GatsbyImageSharpFluid
-          }
-        }
-      }
-      avatar {
-        childImageSharp {
-          fluid(maxWidth: 200) {
-            ...GatsbyImageSharpFluid
-          }
-        }
+export const pageQuery = graphql`query ($author: String) {
+  authorYaml(yamlId: {eq: $author}) {
+    id: yamlId
+    website
+    twitter
+    bio
+    facebook
+    location
+    profile_image {
+      childImageSharp {
+        gatsbyImageData(layout: FULL_WIDTH)
       }
     }
-    allMarkdownRemark(
-      filter: { frontmatter: { draft: { ne: true } } },
-      sort: { fields: [frontmatter___date], order: DESC },
-      limit: 2000,
-    ) {
-      edges {
-        node {
-          excerpt
-          timeToRead
-          frontmatter {
-            title
-            tags
-            date
-            draft
-            image {
-              childImageSharp {
-                fluid(maxWidth: 3720) {
-                  ...GatsbyImageSharpFluid
-                }
-              }
+    avatar {
+      childImageSharp {
+        gatsbyImageData(width: 200, layout: CONSTRAINED)
+      }
+    }
+  }
+  allMarkdownRemark(
+    filter: {frontmatter: {draft: {ne: true}}}
+    sort: {frontmatter: {date: DESC}}
+    limit: 2000
+  ) {
+    edges {
+      node {
+        excerpt
+        timeToRead
+        frontmatter {
+          title
+          tags
+          date
+          draft
+          image {
+            childImageSharp {
+              gatsbyImageData(layout: FULL_WIDTH)
             }
-            author {
-              id
-              bio
-              avatar {
-                children {
-                  ... on ImageSharp {
-                    fixed(quality: 90) {
-                      src
-                    }
+          }
+          author {
+            id: yamlId
+            bio
+            avatar {
+              children {
+                ... on ImageSharp {
+                  fixed: resize(width: 400, quality: 90) {
+                    src
                   }
                 }
               }
             }
           }
-          fields {
-            layout
-            slug
-          }
+        }
+        fields {
+          layout
+          slug
         }
       }
     }
   }
-`;
+}`;

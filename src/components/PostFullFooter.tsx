@@ -10,6 +10,6 @@ const PostFullFoot = styled.footer`
   max-width: 840px;
 `;
 
-const PostFullFooter: React.FC = props => <PostFullFoot>{props.children}</PostFullFoot>;
+const PostFullFooter: React.FC<React.PropsWithChildren> = props => <PostFullFoot>{props.children}</PostFullFoot>;
 
 export default PostFullFooter;
