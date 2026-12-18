@@ -1,14 +1,14 @@
 # This is closest to what happens in github workflow. So useful for local checks
 # Check LocalDockerTest.ps1 to run and verify
 
-FROM node:16.20 AS builder
+FROM node:24-bullseye AS builder
 WORKDIR /dpblog
 COPY package*.json ./
 COPY yarn.lock ./
-RUN yarn install --immutable --immutable-cache --check-cache
-RUN npm i -g gatsby-cli@3.15.0
+COPY patches ./patches
+RUN yarn install --frozen-lockfile --non-interactive
 COPY . .
-RUN gatsby build
+RUN yarn build
 
 FROM gatsbyjs/gatsby:latest
 COPY --from=builder /dpblog/public/ /pub

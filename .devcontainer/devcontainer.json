@@ -3,7 +3,10 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
-  "remoteUser": "node",
+  "remoteUser": "root",
+  "mounts": [
+    "source=${devcontainerId}-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
   "containerEnv": {
     "INTERNAL_STATUS_PORT": "8001"
   },
